@@ -1,0 +1,5 @@
+train: C:/Users/Abner/Desktop/foodsnap/dataset/images/train
+val: C:/Users/Abner/Desktop/foodsnap/dataset/images/valid
+
+nc: 12
+names: ['Apple', 'Chapathi', 'Chicken Gravy', 'Fries', 'Idli', 'Pizza', 'Rice', 'Soda', 'Tomato', 'Vada', 'banana', 'burger']
