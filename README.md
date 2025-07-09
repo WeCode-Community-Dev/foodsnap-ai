@@ -9,8 +9,9 @@
 5. **Data Scrapper** — Python script that executes API calls to extract nutritional data and store it as CSV.
 
 ## 🎬 Demo Preview
-![Foodsnap.ai Landing Page](docs/foodsnap-ai-landing-page.png)
-<video src="docs/foodsnap.ai-preview.mp4" controls width="100%" style="border-radius: 12px;"></video>
+[![demo](docs/foodsnap-ai-landing-page.png)](https://youtu.be/QGLIG7g8QIA)
+
+#### [Demo Link](https://youtu.be/QGLIG7g8QIA)
 ---
 
 
