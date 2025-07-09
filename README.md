@@ -1,194 +1,245 @@
-# FoodSnap AI - Hackathon Project
+# FoodSnap.ai 
 
-🎉 **Welcome to the FoodSnap AI Hackathon!** 🎉
+**FoodSnap.ai** is a complete AI-powered food analysis platform that delivers a seamless pipeline — from data collection and intelligent inference to real-time visualization. It combines food image classification, weight estimation, and nutritional analysis into a unified experience with a rich, user-friendly interface.
 
-Get ready to combine your coding skills with the fascinating world of artificial intelligence and nutrition! We're excited to see what innovative solutions you come up with.
+1. **Food Classification Model** — Classifies Indian food images into predefined categories.
+2. **Weight Prediction Model** — Predicts the total weight (mass in grams) of food items from images.
+3. **Inference Server** — REST API for real-time predictions using both models.
+4. **FoodSnap Web App** — Provides a user-friendly interface and seamless experience.
+5. **Data Scrapper** — Python script that executes API calls to extract nutritional data and store it as CSV.
 
-**The Challenge:**
-Your mission, should you choose to accept it, is to develop a solution that can estimate the caloric content (and ideally, macronutrient breakdown – protein, carbs, fats) of a food item from an input image.
+## 🎬 Demo Preview
+![Foodsnap.ai Landing Page](docs/foodsnap-ai-landing-page.png)
+<video src="docs/foodsnap.ai-preview.mp4" controls width="100%" style="border-radius: 12px;"></video>
+---
 
-## Table of Contents
 
-1.  [Project Overview](#project-overview)
-2.  [Why This Project?](#why-this-project)
-3.  [Scope & Implementation Freedom](#project-scope--implementation-freedom)
-4.  [Key Objectives / Potential Features](#key-objectives--potential-features)
-5.  [Helpful Resources & APIs](#helpful-resources--apis)
-    *   [Food Image Datasets](#food-image-datasets)
-    *   [Nutrition Information Databases & APIs](#nutrition-information-databases--apis)
-    *   [Machine Learning / AI Tools](#machine-learning--ai-tools)
-6.  [Getting Started: Git & Submission Workflow](#getting-started-git--submission-workflow)
-    *   [1. Fork the Repository](#1-fork-the-repository)
-    *   [2. Clone Your Forked Repository](#2-clone-your-forked-repository)
-    *   [3. Create a New Branch](#3-create-a-new-branch)
-    *   [4. Develop Your Project](#4-develop-your-project)
-    *   [5. Push Your Branch to Your Fork](#5-push-your-branch-to-your-fork)
-    *   [6. Submit Your Project (Create a Pull Request)](#6-submit-your-project-create-a-pull-request)
-7.  [What to Include in Your Submission](#what-to-include-in-your-submission)
-8.  [Judging Criteria (General Pointers)](#judging-criteria-general-pointers)
+## 1. Food Classification Model
 
+### Dataset  
+[Indian Food Classification (Kaggle)](https://www.kaggle.com/datasets/theeyeschico/indian-food-classification)
+
+### Overview
+
+- Uses **MobileNetV2** as a base model with transfer learning.
+- Can classify below food items
+
+```["burger", "butter_naan", "chai", "chapati", "chole_bhature", "dal_makhani", "dhokla", "fried_rice", "idli", "jalebi", "kaathi_rolls", "kadai_paneer", "kulfi", "masala_dosa", "momos", "paani_puri", "pakode", "pav_bhaji", "pizza", "samosa"]```.
+
+### Evaluation
+
+- Test accuracy : 87.39%
+---
+
+## 2. Food Weight Prediction Model
+
+### Dataset  
+[Food Nutrients Dataset (HuggingFace)](https://huggingface.co/datasets/mmathys/food-nutrients)
+
+### Overview
+
+- Model is a CNN-based regression network.
+- Predicts food weight (total mass in grams) from images.
+
+### Evaluation
+
+- RMSE (Root Mean Squared Error) : 131.78434
+- R² Score : 0.29374
+- Null/Baseline Model Test RMSE : 156.81286
 
 ---
 
-## Project Overview
+## 3. Inference Server (Flask)
 
-**Project Name:** FoodSnap AI
+A simple REST API server that takes an image and returns:
 
-**The Challenge:**
-Develop a solution that can estimate the caloric content (and ideally, macronutrient breakdown – protein, carbs, fats) of a food item from an input image.
+- Predicted food name
+- Class code
+- Estimated weight (grams)
+- Confidence score (%)
+- Time taken (seconds)
 
-## Why This Project?
+### Endpoint
 
-Understanding calorie intake is crucial for health and fitness. Manually logging food can be tedious. FoodSnap AI aims to simplify this process, making nutritional awareness more accessible to everyone. Imagine snapping a photo of your meal and instantly getting its nutritional information!
+**POST** `/predict`
 
-## Project Scope & Implementation Freedom
+#### Request
 
-You have complete freedom in how you bring FoodSnap AI to life!
+- `multipart/form-data`
+- Key: `foodImage`
+- Value: food image file (`.jpg`, `.png`, etc.)
 
-*   **Platform:** Mobile App (iOS, Android, cross-platform), Web App, Website, or even a Command Line Interface (CLI) tool.
-*   **Technology Stack:** Use any programming languages, frameworks, libraries, or APIs you prefer. Python, JavaScript, Java, Swift, Kotlin, Ruby, Go – the choice is yours!
-*   **Approach:** You can use pre-trained machine learning models, train your own, leverage existing food recognition APIs, or come up with a completely novel approach.
+#### Response
+```
+{
+  "food_name": "Masala Dosa",
+  "food_code": "masala_dosa",
+  "weight": 322.45,
+  "confidence": 94.38,
+  "time_taken": "0.86 seconds"
+}
+```
 
-## Key Objectives / Potential Features
+## Setup & Installation
+> If you encounter any version-related issues with Python & tensorflow, switch to Python 3.11
 
-1.  **Image Input:** The system must accept an image of food as input.
-2.  **Food Identification (Implicit or Explicit):** The system needs to identify the food item(s) in the image. This could be a direct output or an internal step.
-3.  **Calorie Estimation:** Based on the identified food, estimate its total calories.
-4.  **Macronutrient Breakdown (Bonus):** If possible, also estimate protein, carbohydrates, and fats.
-5.  **Portion Size Consideration (Advanced Bonus):** Accurately estimating portion size from an image is challenging but would be a significant enhancement.
-6.  **User Interface (for non-CLI):** If you're building an app or website, make it user-friendly and intuitive.
-7.  **Multiple Food Items (Advanced Bonus):** Can your solution handle an image with multiple food items on a plate?
+1. **Clone the repository**
 
-## Helpful Resources & APIs
+```bash
+git clone <repo url>
+cd Food_Classification_Model
+```
 
-To get you started, here are some resources that might be useful. You are **not limited** to these and are encouraged to explore!
+2. **Install dependencies**
 
-### Food Image Datasets
-*(For training/inspiration if you go the custom ML route)*
+```bash
+pip install -r req.txt
+```
 
-*   **Food-101:** [https://data.vision.ee.ethz.ch/cvl/datasets_extra/food-101/](https://data.vision.ee.ethz.ch/cvl/datasets_extra/food-101/) (101 food categories, 101,000 images)
-*   **UECFood-100 / UECFood-256:** [http://foodcam.mobi/dataset.html](http://foodcam.mobi/dataset.html) (Japanese food primarily, good for object detection)
-*   **Recipe1M+:** [http://pic2recipe.csail.mit.edu/](http://pic2recipe.csail.mit.edu/) (Images and recipes)
-*   **Google Images / Flickr:** Can be used for scraping specific food images (be mindful of terms of service).
+3. **Run script**
 
-### Nutrition Information Databases & APIs
-*(For calorie/macro lookup)*
+```bash
+python3.11 server/app.py
+```
+---
 
-*   **USDA FoodData Central API:** [https://fdc.nal.usda.gov/api-guide.html](https://fdc.nal.usda.gov/api-guide.html) (Comprehensive US food composition database)
-*   **Edamam Food Database API:** [https://developer.edamam.com/food-database-api](https://developer.edamam.com/food-database-api) (Offers free tier for recipe analysis and food database lookup)
-*   **Spoonacular API:** [https://spoonacular.com/food-api](https://spoonacular.com/food-api) (Nutrition, recipes, food products, free tier available)
-*   **MyFitnessPal / CalorieKing / FatSecret:** While direct API access might be limited or paid, these websites are excellent sources for manual data collection or understanding how nutritional information is presented. Web scraping *could* be an option, but always respect `robots.txt` and terms of service.
-*   **Open Food Facts:** [https://world.openfoodfacts.org/](https://world.openfoodfacts.org/) (A collaborative, free, and open database of food products from around the world. They have an API.)
+## 4. FoodSnap Web App — Laravel + FilamentPHP
 
-### Machine Learning / AI Tools
+A powerful and modern web application built using **Laravel** and **FilamentPHP** to manage, visualize, and interact with AI-powered food classification and weight estimation models.
 
-*   **TensorFlow / Keras:** For building and training custom models.
-*   **PyTorch:** Another popular deep learning framework.
-*   **OpenCV:** For image processing tasks.
-*   **Pre-trained Image Recognition Models:** (e.g., MobileNet, ResNet, InceptionV3 available via TensorFlow Hub, PyTorch Hub, etc.) These can often be fine-tuned for food recognition.
-*   **Cloud AI Services:** Google Cloud Vision AI, AWS Rekognition, Azure Computer Vision (these often have free tiers for experimentation and can perform object/food recognition out-of-the-box).
+This panel acts as the front-end interface for:
+- Uploading food images for inference*
+- Displaying classification results and estimated weight
+- Showing food nutrition details
+- Presenting charts and statistical overviews
+- Managing user-submitted entries and food records
 
-## Getting Started: Git & Submission Workflow
-
-We will be using GitHub for version control and submission. Please follow these steps carefully.
-
-**This Repository (Main Project):** `https://github.com/WeCode-Community-Dev/foodsnap-ai`
-
-### 1. Fork the Repository
-*   Go to the main project repository: `https://github.com/WeCode-Community-Dev/foodsnap-ai`
-*   In the top-right corner of the page, click the "**Fork**" button.
-*   This will create a copy of the repository under your own GitHub account (e.g., `https://github.com/YOUR_USERNAME/foodsnap-ai`). This is *your* personal remote copy.
-
-### 2. Clone Your Forked Repository
-*   On your GitHub page for *your forked repository* (`https://github.com/YOUR_USERNAME/foodsnap-ai`), click the green "**Code**" button.
-*   Copy the HTTPS or SSH URL.
-*   Open your terminal or Git client and run:
-    ```bash
-    git clone https://github.com/YOUR_USERNAME/foodsnap-ai.git
-    cd foodsnap-ai
-    ```
-    (Replace `YOUR_USERNAME` with your actual GitHub username.)
-
-### 3. Create a New Branch
-*   It's crucial to work on a new branch rather than directly on `main` or `master`.
-*   Choose a descriptive branch name, for example, `feature/your-team-name` or `solution-john-doe`.
-*   In your terminal, inside the `foodsnap-ai` directory, run:
-    ```bash
-    git checkout -b feature/your-team-name
-    ```
-    (e.g., `git checkout -b feature/awesome-coders` or `git checkout -b solution-jane-doe`)
-*   You are now on your new branch. Verify by running `git branch`.
-
-### 4. Develop Your Project
-*   Start coding! Add your files, write your logic, and build your FoodSnap AI solution.
-*   Commit your changes frequently with clear commit messages:
-    ```bash
-    # Stage all new and modified files
-    git add .
-    # Or stage specific files
-    # git add path/to/your/file.py path/to/another/file.js
-
-    # Commit your changes
-    git commit -m "feat: Implement image upload functionality"
-    # Example commit types: feat, fix, docs, style, refactor, test, chore
-    ```
-
-### 5. Push Your Branch to Your Fork
-*   When you're ready to save your progress to *your remote fork on GitHub*, push your branch:
-    ```bash
-    git push origin feature/your-team-name
-    ```
-    (Replace `feature/your-team-name` with your actual branch name.)
-*   If it's the first time pushing this branch, Git might suggest a command like `git push --set-upstream origin feature/your-team-name`. Use that command.
-
-### 6. Submit Your Project (Create a Pull Request)
-*   Once your project is complete (or at a submittable stage), go to *your* forked repository on GitHub (`https://github.com/YOUR_USERNAME/foodsnap-ai`).
-*   You should see a prompt saying "`feature/your-team-name` had recent pushes". Click the "**Compare & pull request**" button.
-*   If you don't see the prompt, go to the "**Pull requests**" tab and click "**New pull request**".
-*   **Crucially, ensure the settings are:**
-    *   **Base repository:** `WeCode-Community-Dev/foodsnap-ai`
-    *   **Base branch:** `main` (or `master`, whichever is the default for this repository)
-    *   **Head repository:** `YOUR_USERNAME/foodsnap-ai`
-    *   **Compare branch:** `feature/your-team-name` (your development branch)
-*   Write a clear title and a detailed description for your Pull Request (PR). Include:
-    *   A brief overview of your solution.
-    *   Technologies used.
-    *   How to run/test your project (setup, commands, etc.).
-    *   Any known issues or limitations.
-    *   A link to a live demo if applicable (e.g., Heroku, Netlify, GitHub Pages).
-    *   Screenshots or a short video showcasing your project can be very helpful!
-*   Click "**Create pull request**".
-
-## What to Include in Your Submission
-*(In your project's directory, pushed to your branch and included in the PR)*
-
-*   **Source Code:** All the code for your project.
-*   **`README.md` (Your Project's README):** This is very important! Your project's `README.md` (different from this main hackathon `README.md`) should include:
-    *   Project Title & Team Name/Members (if applicable).
-    *   A brief description of your FoodSnap AI solution.
-    *   What features you implemented.
-    *   Tech stack used.
-    *   **Clear instructions on how to set up and run *your specific project* locally.** This includes dependencies, environment variables, build steps, and run commands.
-    *   Any API keys or environment variables needed (explain how to get them, but **DO NOT COMMIT ACTUAL KEYS** to the repository). Use a `.env.example` file to show what's needed.
-    *   Link to a live demo (if any).
-*   **(Optional but Recommended)** A short demo video or presentation slides (you can link these in your PR description or in your project's README).
-
-## Judging Criteria (General Pointers)
-
-While specific criteria might be announced, generally projects are evaluated on:
-
-*   **Functionality:** Does it work as intended? Does it achieve the core goal of calorie estimation from an image?
-*   **Accuracy:** How close are the calorie/macro estimations? (We understand this is complex!)
-*   **Innovation & Creativity:** Did you come up with a unique approach or an interesting feature?
-*   **Technical Implementation:** Quality of code, choice of technology, and complexity handled.
-*   **User Experience (UX/UI):** If applicable, is the application easy and pleasant to use?
-*   **Presentation/Demo:** How well you explain and showcase your project.
-*   **Adherence to Submission Guidelines:** Including a good project `README.md` and following the Git workflow.
-
+###### \* Only food items with a confidence level of 60% or higher are displayed.
 
 ---
 
-Good luck, innovators! We can't wait to see your FoodSnap AI creations. Remember to have fun, learn, and collaborate!
+### Requirements
 
-**Happy Hacking!**
-The WeCode Community Dev Team
+- **PHP** >= 8.2
+- **Composer**
+- **MySQL** or **SQLite**
+- **Node.js** & **npm**
+---
+
+### Installation Guide
+
+
+1. **Clone the Repository**
+
+```bash
+git clone <repo url>
+cd FoodSnap_App
+```
+
+
+2. **Install PHP Dependencies**
+
+```bash
+composer install
+```
+
+---
+
+3. **Create and Configure `.env`**
+
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+
+Update your `.env` file with the correct DB and app settings:
+
+```dotenv
+DB_CONNECTION=mysql         # or sqlite
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=your_database
+DB_USERNAME=your_username
+DB_PASSWORD=your_password
+
+
+FOOD_DETECTION_API_URL='http://localhost:5000/predict'
+```
+
+---
+
+4. **Run Migrations**
+
+```bash
+php artisan migrate
+```
+
+---
+
+5. **Seed Initial Data**
+
+```bash
+php artisan db:seed
+```
+
+---
+
+6. **Create Storage Link**
+
+```bash
+php artisan storage:link
+```
+
+
+7. **Serve the App**
+
+```bash
+php artisan serve
+```
+
+Your app will now be accessible at:
+[**http://localhost:8000**](http://localhost:8000)
+
+---
+
+## 5. Nutrition Info Scraper
+
+This Python script mimics an API request made by a food website to fetch nutritional data for a list of specified foods. It extracts structured nutritional details and saves them to a CSV file for further analysis or integration.
+
+### What It Does
+
+- Performs API call to a food website.
+- Sends food names via POST request to the nutrition endpoint.
+- Parses the response to extract:
+  - Food Name
+  - Serving Size
+  - Calories
+  - Protein
+  - Carbohydrates
+  - Fats
+  - Sugar
+  - Fibre
+- Saves all data to a `.csv` file.
+
+
+## Installation
+
+1. **Clone the repository**
+
+```bash
+git clone <repo url>
+cd Data_Scrapper
+```
+
+2. **Install dependencies**
+
+```bash
+pip install -r req.txt
+```
+
+3. **Run script**
+
+```bash
+python scrapper.py
+```
+
