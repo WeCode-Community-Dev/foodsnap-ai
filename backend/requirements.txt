@@ -1,0 +1,20 @@
+# FastAPI Core Dependencies
+fastapi==0.104.1
+uvicorn==0.24.0
+python-multipart==0.0.6
+
+# Environment and Configuration
+python-dotenv==1.0.0
+
+# HTTP Client (for future API integrations)
+requests==2.31.0
+
+# File Handling
+aiofiles==23.2.1
+
+# Image Processing
+pillow==10.1.0
+
+# Machine Learning - PyTorch
+torch==2.9.1
+torchvision==0.24.1
