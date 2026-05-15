@@ -1,0 +1,1 @@
+# FoodSnap AI Backend Application
