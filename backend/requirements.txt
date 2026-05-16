@@ -10,3 +10,7 @@ asyncpg==0.31.0
 alembic==1.14.1
 supabase==2.11.0
 websockets==14.0
+Pillow==12.2.0
+python-multipart==0.0.12
+openai==1.59.3
+google-genai==1.0.0

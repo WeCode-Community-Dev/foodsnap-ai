@@ -115,6 +115,7 @@ async def test_get_me_success(test_user):
             "/api/auth/login",
             json={"email": test_user, "password": TEST_PASSWORD}
         )
+        assert login_res.status_code == 200, f"Login failed: {login_res.json()}"
         token = login_res.json()["access_token"]
         
         # Call /me
@@ -163,6 +164,7 @@ async def test_get_me_lazy_sync(test_user):
             "/api/auth/login",
             json={"email": test_user, "password": TEST_PASSWORD}
         )
+        assert login_res.status_code == 200, f"Login failed: {login_res.json()}"
         data = login_res.json()
         token = data["access_token"]
         user_id = data["user"]["user_id"]

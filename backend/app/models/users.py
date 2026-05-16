@@ -4,7 +4,7 @@ User model — stores account info, dietary preferences, and calorie goals.
 
 import uuid
 
-from sqlalchemy import DateTime, Integer, JSON, String, text
+from sqlalchemy import DateTime, Integer, JSON, Numeric, String, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -40,6 +40,13 @@ class User(Base):
     updated_at: Mapped[str] = mapped_column(
         DateTime(timezone=True), server_default=text("now()")
     )
+
+    # Health Profile
+    height_cm: Mapped[float | None] = mapped_column(Numeric(5, 1), nullable=True)
+    weight_kg: Mapped[float | None] = mapped_column(Numeric(5, 1), nullable=True)
+    age: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    activity_level: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    goal: Mapped[str | None] = mapped_column(String(20), nullable=True)
 
     def __repr__(self) -> str:
         return f"<User {self.email}>"

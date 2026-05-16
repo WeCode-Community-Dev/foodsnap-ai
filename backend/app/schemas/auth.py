@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 from typing import Optional, Dict, Any
 from uuid import UUID
 
@@ -11,9 +11,16 @@ class UserLoginRequest(BaseModel):
     password: str
 
 class UserResponse(BaseModel):
-    user_id: UUID
+    user_id: str
     email: EmailStr
     display_name: Optional[str] = None
+
+    @field_validator('user_id', mode='before')
+    @classmethod
+    def convert_uuid(cls, v):
+        if isinstance(v, UUID):
+            return str(v)
+        return v
 
 class TokenResponse(BaseModel):
     access_token: str

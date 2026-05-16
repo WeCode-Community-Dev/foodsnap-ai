@@ -19,18 +19,23 @@ class Settings(BaseSettings):
     # OpenAI
     OPENAI_API_KEY: str = ""
 
+    # Google Gemini
+    GOOGLE_API_KEY: str = ""
+
+    # USDA FoodData Central
+    USDA_API_KEY: str = ""
+
     # Supabase
     SUPABASE_URL: str = ""
     SUPABASE_KEY: str = ""
     SUPABASE_SERVICE_ROLE_KEY: str = ""
-
-    # Cloudflare R2
-    R2_BUCKET_URL: str = ""
+    STORAGE_BUCKET: str = "foodsnap-images"
 
     model_config = {
         "env_file": ".env",
         "env_file_encoding": "utf-8",
         "case_sensitive": True,
+        "extra": "ignore",
     }
 
 

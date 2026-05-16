@@ -6,6 +6,7 @@ from typing import AsyncGenerator
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
+from sqlalchemy.pool import NullPool
 
 from app.config import settings
 
@@ -27,8 +28,7 @@ else:
 engine = create_async_engine(
     ASYNC_DATABASE_URL,
     echo=settings.DEBUG,
-    pool_size=5,
-    max_overflow=10,
+    poolclass=NullPool,
     connect_args={"statement_cache_size": 0},
 )
 
