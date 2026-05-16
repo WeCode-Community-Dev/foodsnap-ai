@@ -14,3 +14,4 @@ Pillow==12.2.0
 python-multipart==0.0.12
 openai==1.59.3
 google-genai==1.0.0
+email-validator==2.2.0
