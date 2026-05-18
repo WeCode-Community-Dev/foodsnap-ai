@@ -27,7 +27,8 @@
       },
       "package": "com.foodsnap.ai",
       "permissions": [
-        "android.permission.CAMERA"
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
       ],
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false
@@ -45,6 +46,13 @@
           "cameraPermission": "This app needs camera access to photograph your meals for nutrition analysis"
         }
       ]
-    ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "d0e3225e-dcf6-436d-b189-fc7672eb9e07"
+      }
+    },
+    "owner": "unnita1235s-organization"
   }
 }
