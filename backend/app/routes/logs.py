@@ -199,6 +199,9 @@ async def update_food_item(
     
     original_ai_name = item.original_ai_name or item.name
     
+    new_weight = float(request.weight_grams) if request.weight_grams is not None else None
+    old_weight = float(item.weight_grams)
+    
     if request.name:
         # a. Store original_ai_name if not already set
         if not item.original_ai_name:
@@ -210,9 +213,13 @@ async def update_food_item(
         item.name = request.name
         item.is_user_corrected = True
         
+        # Update weight if provided in this request
+        if new_weight is not None:
+            item.weight_grams = new_weight
+            
         if nutrition:
-            # c. Recalculate macros with new nutrition + current weight
-            weight = request.weight_grams or float(item.weight_grams)
+            # c. Recalculate macros with new nutrition + new/current weight
+            weight = new_weight if new_weight is not None else old_weight
             macros = nutrition_service.calculate_macros(nutrition, weight)
             item.calories = macros["calories"]
             item.protein_g = macros["protein_g"]
@@ -221,7 +228,14 @@ async def update_food_item(
             item.usda_id = nutrition.usda_id
             item.usda_match_name = nutrition.usda_name
         else:
-            # d. Not matched: keep current macros, set matched=False
+            # d. Not matched: if weight changed, scale existing macros proportionally
+            if new_weight is not None and old_weight > 0:
+                ratio = new_weight / old_weight
+                item.calories = float(item.calories) * ratio
+                item.protein_g = float(item.protein_g) * ratio
+                item.fat_g = float(item.fat_g) * ratio
+                item.carbs_g = float(item.carbs_g) * ratio
+            
             item.usda_id = None
             item.usda_match_name = None
             
@@ -245,19 +259,9 @@ async def update_food_item(
         result = await db.execute(stmt)
         logger.info(f"Alias upsert result: {result.rowcount} rows affected")
 
-    if request.weight_grams and not request.name: # If name changed, weight was handled above
-        old_weight = float(item.weight_grams)
-        new_weight = float(request.weight_grams)
-        
+    elif new_weight is not None: # If only weight changed, not name
         if item.usda_id:
             # a. Recalculate all macros with new weight
-            # We need the per-100g data. We can fetch from cache or USDA again.
-            # For simplicity, if we have usda_id, we can scale proportionally IF we don't want to re-lookup.
-            # But prompt says "recalculate all macros with new weight" if it has usda_id.
-            # Scaling proportionally is effectively the same as recalculating if we don't have the per-100g data handy.
-            # Let's try to lookup again to get fresh data or just scale.
-            # Actually, calculate_macros uses nutrition.calories_per_100g.
-            # Let's just scale if we don't want to hit the API again, or lookup by name (which hits cache).
             nutrition = await nutrition_service.lookup_nutrition(item.name, db)
             if nutrition:
                 macros = nutrition_service.calculate_macros(nutrition, new_weight)
@@ -265,14 +269,14 @@ async def update_food_item(
                 item.protein_g = macros["protein_g"]
                 item.fat_g = macros["fat_g"]
                 item.carbs_g = macros["carbs_g"]
-            else:
+            elif old_weight > 0:
                 # Fallback to scaling if lookup fails
                 ratio = new_weight / old_weight
                 item.calories = float(item.calories) * ratio
                 item.protein_g = float(item.protein_g) * ratio
                 item.fat_g = float(item.fat_g) * ratio
                 item.carbs_g = float(item.carbs_g) * ratio
-        else:
+        elif old_weight > 0:
             # b. scale macros proportionally
             ratio = new_weight / old_weight
             item.calories = float(item.calories) * ratio

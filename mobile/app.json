@@ -15,6 +15,7 @@
     },
     "ios": {
       "supportsTablet": true,
+      "bundleIdentifier": "com.foodsnap.ai",
       "infoPlist": {
         "NSCameraUsageDescription": "This app needs camera access to photograph your meals for nutrition analysis"
       }
@@ -24,6 +25,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
+      "package": "com.foodsnap.ai",
       "permissions": [
         "android.permission.CAMERA"
       ],
@@ -31,7 +33,8 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
     },
     "plugins": [
       "expo-router",
