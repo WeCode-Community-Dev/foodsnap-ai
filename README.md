@@ -1,194 +1,108 @@
-# FoodSnap AI - Hackathon Project
+# FoodSnap AI 🥗📸
 
-🎉 **Welcome to the FoodSnap AI Hackathon!** 🎉
+FoodSnap AI is a modern, state-of-the-art, AI-powered health and nutrition tracking application. By combining computer vision and nutrition databases, it enables users to seamlessly analyze food images, log their daily caloric intake, monitor macronutrient distributions, track weekly stats, and calculate personalized dietary goals.
 
-Get ready to combine your coding skills with the fascinating world of artificial intelligence and nutrition! We're excited to see what innovative solutions you come up with.
-
-**The Challenge:**
-Your mission, should you choose to accept it, is to develop a solution that can estimate the caloric content (and ideally, macronutrient breakdown – protein, carbs, fats) of a food item from an input image.
-
-## Table of Contents
-
-1.  [Project Overview](#project-overview)
-2.  [Why This Project?](#why-this-project)
-3.  [Scope & Implementation Freedom](#project-scope--implementation-freedom)
-4.  [Key Objectives / Potential Features](#key-objectives--potential-features)
-5.  [Helpful Resources & APIs](#helpful-resources--apis)
-    *   [Food Image Datasets](#food-image-datasets)
-    *   [Nutrition Information Databases & APIs](#nutrition-information-databases--apis)
-    *   [Machine Learning / AI Tools](#machine-learning--ai-tools)
-6.  [Getting Started: Git & Submission Workflow](#getting-started-git--submission-workflow)
-    *   [1. Fork the Repository](#1-fork-the-repository)
-    *   [2. Clone Your Forked Repository](#2-clone-your-forked-repository)
-    *   [3. Create a New Branch](#3-create-a-new-branch)
-    *   [4. Develop Your Project](#4-develop-your-project)
-    *   [5. Push Your Branch to Your Fork](#5-push-your-branch-to-your-fork)
-    *   [6. Submit Your Project (Create a Pull Request)](#6-submit-your-project-create-a-pull-request)
-7.  [What to Include in Your Submission](#what-to-include-in-your-submission)
-8.  [Judging Criteria (General Pointers)](#judging-criteria-general-pointers)
-
+The ecosystem is built in two primary components:
+1. **Backend**: A robust, asynchronous FastAPI microservice backed by PostgreSQL, Supabase storage, Google Gemini 1.5 Flash (vision), and the USDA FoodData Central API.
+2. **Frontend (Mobile)**: A premium, highly responsive React Native Expo application optimized for seamless user flows, animated alerts, infinite scroll archives, and health analytics dashboards.
 
 ---
 
-## Project Overview
+## 📱 Mobile Architecture & Screens
 
-**Project Name:** FoodSnap AI
+The mobile application is structured as a tab-based navigation flow using `expo-router`. It features several production-grade views:
 
-**The Challenge:**
-Develop a solution that can estimate the caloric content (and ideally, macronutrient breakdown – protein, carbs, fats) of a food item from an input image.
+### 1. Interactive Calorie Dashboard (`app/(tabs)/index.tsx`)
+- **Dynamic Header**: Personalizes greetings based on current local hour alongside local calendar dates.
+- **Intake Progress Engine**: Full-width calorie tracker displaying a custom progress indicator (colored green for under-goal, orange for boundary, and red for budget overruns) alongside Today's consumed vs goal calorie metrics.
+- **Macros Consolidation**: Embeds a custom `<MacroBar />` aggregating protein, fat, and carb ratios.
+- **Today's Log stream**: Displays all meals registered today with time stamps and thumbnails. Tapping any meal directs to the detailed results.
+- **Weekly Insight Card**: Connects to the stats checker endpoint, dynamically styling backgrounds (light green, light orange, or light blue) depending on calorie goal statuses.
+- **Metrics Stats Bar**: Reflects total daily meals, average weekly calories, and an automatic consecutive logging streak.
 
-## Why This Project?
+### 2. Food Log History Archive (`app/(tabs)/history.tsx`)
+- **Interactive Day Filter**: Allows users to filter logs instantly using "All" or a calendar day in the last week.
+- **Infinite Lazy Scroll**: Loads 20 historical meals per page using a optimized, debounced `FlatList` component.
+- **Long-Press Ejection**: Users can long-press rows to show native alerts and trigger `deleteFoodLog`, safely deleting database items and ejecting them locally.
 
-Understanding calorie intake is crucial for health and fitness. Manually logging food can be tedious. FoodSnap AI aims to simplify this process, making nutritional awareness more accessible to everyone. Imagine snapping a photo of your meal and instantly getting its nutritional information!
+### 3. Demographics Profile & Settings (`app/(tabs)/profile.tsx`)
+- **Demographics Inputs**: Simple metric-aligned row entries for Height (cm), Weight (kg), and Age.
+- **Mifflin-St Jeor Targeter**: Calculates TDEE (Total Daily Energy Expenditure) goals automatically from the backend when all demographics are saved.
+- **Weight Goal Selector**: Inline goal pill tabs allowing users to toggle targets (`Lose Weight`, `Maintain`, `Gain Muscle`).
+- **Activity Descriptor Sheets**: Overlay modal selecting activity thresholds with integrated descriptors.
+- **Allergen Sync Chips**: Interactive multi-select chips supporting allergen flags (e.g. Vegetarian, Gluten-Free, Halal) linked with the profile.
+- **Logout Trigger**: Cleans active secure stores and logs out.
 
-## Project Scope & Implementation Freedom
-
-You have complete freedom in how you bring FoodSnap AI to life!
-
-*   **Platform:** Mobile App (iOS, Android, cross-platform), Web App, Website, or even a Command Line Interface (CLI) tool.
-*   **Technology Stack:** Use any programming languages, frameworks, libraries, or APIs you prefer. Python, JavaScript, Java, Swift, Kotlin, Ruby, Go – the choice is yours!
-*   **Approach:** You can use pre-trained machine learning models, train your own, leverage existing food recognition APIs, or come up with a completely novel approach.
-
-## Key Objectives / Potential Features
-
-1.  **Image Input:** The system must accept an image of food as input.
-2.  **Food Identification (Implicit or Explicit):** The system needs to identify the food item(s) in the image. This could be a direct output or an internal step.
-3.  **Calorie Estimation:** Based on the identified food, estimate its total calories.
-4.  **Macronutrient Breakdown (Bonus):** If possible, also estimate protein, carbohydrates, and fats.
-5.  **Portion Size Consideration (Advanced Bonus):** Accurately estimating portion size from an image is challenging but would be a significant enhancement.
-6.  **User Interface (for non-CLI):** If you're building an app or website, make it user-friendly and intuitive.
-7.  **Multiple Food Items (Advanced Bonus):** Can your solution handle an image with multiple food items on a plate?
-
-## Helpful Resources & APIs
-
-To get you started, here are some resources that might be useful. You are **not limited** to these and are encouraged to explore!
-
-### Food Image Datasets
-*(For training/inspiration if you go the custom ML route)*
-
-*   **Food-101:** [https://data.vision.ee.ethz.ch/cvl/datasets_extra/food-101/](https://data.vision.ee.ethz.ch/cvl/datasets_extra/food-101/) (101 food categories, 101,000 images)
-*   **UECFood-100 / UECFood-256:** [http://foodcam.mobi/dataset.html](http://foodcam.mobi/dataset.html) (Japanese food primarily, good for object detection)
-*   **Recipe1M+:** [http://pic2recipe.csail.mit.edu/](http://pic2recipe.csail.mit.edu/) (Images and recipes)
-*   **Google Images / Flickr:** Can be used for scraping specific food images (be mindful of terms of service).
-
-### Nutrition Information Databases & APIs
-*(For calorie/macro lookup)*
-
-*   **USDA FoodData Central API:** [https://fdc.nal.usda.gov/api-guide.html](https://fdc.nal.usda.gov/api-guide.html) (Comprehensive US food composition database)
-*   **Edamam Food Database API:** [https://developer.edamam.com/food-database-api](https://developer.edamam.com/food-database-api) (Offers free tier for recipe analysis and food database lookup)
-*   **Spoonacular API:** [https://spoonacular.com/food-api](https://spoonacular.com/food-api) (Nutrition, recipes, food products, free tier available)
-*   **MyFitnessPal / CalorieKing / FatSecret:** While direct API access might be limited or paid, these websites are excellent sources for manual data collection or understanding how nutritional information is presented. Web scraping *could* be an option, but always respect `robots.txt` and terms of service.
-*   **Open Food Facts:** [https://world.openfoodfacts.org/](https://world.openfoodfacts.org/) (A collaborative, free, and open database of food products from around the world. They have an API.)
-
-### Machine Learning / AI Tools
-
-*   **TensorFlow / Keras:** For building and training custom models.
-*   **PyTorch:** Another popular deep learning framework.
-*   **OpenCV:** For image processing tasks.
-*   **Pre-trained Image Recognition Models:** (e.g., MobileNet, ResNet, InceptionV3 available via TensorFlow Hub, PyTorch Hub, etc.) These can often be fine-tuned for food recognition.
-*   **Cloud AI Services:** Google Cloud Vision AI, AWS Rekognition, Azure Computer Vision (these often have free tiers for experimentation and can perform object/food recognition out-of-the-box).
-
-## Getting Started: Git & Submission Workflow
-
-We will be using GitHub for version control and submission. Please follow these steps carefully.
-
-**This Repository (Main Project):** `https://github.com/WeCode-Community-Dev/foodsnap-ai`
-
-### 1. Fork the Repository
-*   Go to the main project repository: `https://github.com/WeCode-Community-Dev/foodsnap-ai`
-*   In the top-right corner of the page, click the "**Fork**" button.
-*   This will create a copy of the repository under your own GitHub account (e.g., `https://github.com/YOUR_USERNAME/foodsnap-ai`). This is *your* personal remote copy.
-
-### 2. Clone Your Forked Repository
-*   On your GitHub page for *your forked repository* (`https://github.com/YOUR_USERNAME/foodsnap-ai`), click the green "**Code**" button.
-*   Copy the HTTPS or SSH URL.
-*   Open your terminal or Git client and run:
-    ```bash
-    git clone https://github.com/YOUR_USERNAME/foodsnap-ai.git
-    cd foodsnap-ai
-    ```
-    (Replace `YOUR_USERNAME` with your actual GitHub username.)
-
-### 3. Create a New Branch
-*   It's crucial to work on a new branch rather than directly on `main` or `master`.
-*   Choose a descriptive branch name, for example, `feature/your-team-name` or `solution-john-doe`.
-*   In your terminal, inside the `foodsnap-ai` directory, run:
-    ```bash
-    git checkout -b feature/your-team-name
-    ```
-    (e.g., `git checkout -b feature/awesome-coders` or `git checkout -b solution-jane-doe`)
-*   You are now on your new branch. Verify by running `git branch`.
-
-### 4. Develop Your Project
-*   Start coding! Add your files, write your logic, and build your FoodSnap AI solution.
-*   Commit your changes frequently with clear commit messages:
-    ```bash
-    # Stage all new and modified files
-    git add .
-    # Or stage specific files
-    # git add path/to/your/file.py path/to/another/file.js
-
-    # Commit your changes
-    git commit -m "feat: Implement image upload functionality"
-    # Example commit types: feat, fix, docs, style, refactor, test, chore
-    ```
-
-### 5. Push Your Branch to Your Fork
-*   When you're ready to save your progress to *your remote fork on GitHub*, push your branch:
-    ```bash
-    git push origin feature/your-team-name
-    ```
-    (Replace `feature/your-team-name` with your actual branch name.)
-*   If it's the first time pushing this branch, Git might suggest a command like `git push --set-upstream origin feature/your-team-name`. Use that command.
-
-### 6. Submit Your Project (Create a Pull Request)
-*   Once your project is complete (or at a submittable stage), go to *your* forked repository on GitHub (`https://github.com/YOUR_USERNAME/foodsnap-ai`).
-*   You should see a prompt saying "`feature/your-team-name` had recent pushes". Click the "**Compare & pull request**" button.
-*   If you don't see the prompt, go to the "**Pull requests**" tab and click "**New pull request**".
-*   **Crucially, ensure the settings are:**
-    *   **Base repository:** `WeCode-Community-Dev/foodsnap-ai`
-    *   **Base branch:** `main` (or `master`, whichever is the default for this repository)
-    *   **Head repository:** `YOUR_USERNAME/foodsnap-ai`
-    *   **Compare branch:** `feature/your-team-name` (your development branch)
-*   Write a clear title and a detailed description for your Pull Request (PR). Include:
-    *   A brief overview of your solution.
-    *   Technologies used.
-    *   How to run/test your project (setup, commands, etc.).
-    *   Any known issues or limitations.
-    *   A link to a live demo if applicable (e.g., Heroku, Netlify, GitHub Pages).
-    *   Screenshots or a short video showcasing your project can be very helpful!
-*   Click "**Create pull request**".
-
-## What to Include in Your Submission
-*(In your project's directory, pushed to your branch and included in the PR)*
-
-*   **Source Code:** All the code for your project.
-*   **`README.md` (Your Project's README):** This is very important! Your project's `README.md` (different from this main hackathon `README.md`) should include:
-    *   Project Title & Team Name/Members (if applicable).
-    *   A brief description of your FoodSnap AI solution.
-    *   What features you implemented.
-    *   Tech stack used.
-    *   **Clear instructions on how to set up and run *your specific project* locally.** This includes dependencies, environment variables, build steps, and run commands.
-    *   Any API keys or environment variables needed (explain how to get them, but **DO NOT COMMIT ACTUAL KEYS** to the repository). Use a `.env.example` file to show what's needed.
-    *   Link to a live demo (if any).
-*   **(Optional but Recommended)** A short demo video or presentation slides (you can link these in your PR description or in your project's README).
-
-## Judging Criteria (General Pointers)
-
-While specific criteria might be announced, generally projects are evaluated on:
-
-*   **Functionality:** Does it work as intended? Does it achieve the core goal of calorie estimation from an image?
-*   **Accuracy:** How close are the calorie/macro estimations? (We understand this is complex!)
-*   **Innovation & Creativity:** Did you come up with a unique approach or an interesting feature?
-*   **Technical Implementation:** Quality of code, choice of technology, and complexity handled.
-*   **User Experience (UX/UI):** If applicable, is the application easy and pleasant to use?
-*   **Presentation/Demo:** How well you explain and showcase your project.
-*   **Adherence to Submission Guidelines:** Including a good project `README.md` and following the Git workflow.
-
+### 4. Global Animation Toasts (`src/components/Toast.tsx`)
+- Application-wide React Context `ToastProvider` and a light hook `useToast()`.
+- Renders slide/fade cards absolute-positioned at the top with colored borders indicating `Success` (Green), `Error` (Red), or `Info` (Blue) states.
 
 ---
 
-Good luck, innovators! We can't wait to see your FoodSnap AI creations. Remember to have fun, learn, and collaborate!
+## ⚙️ Backend Architecture
 
-**Happy Hacking!**
-The WeCode Community Dev Team
+The API microservice coordinates model orchestration and databases:
+- **FastAPI**: Handles high-performance asynchronous API endpoints.
+- **Google Gemini 1.5 Flash**: Processes uploaded food images, identifies components, estimates weight portions, and formats structured outputs.
+- **USDA FoodData Central Cache**: Resolves matching food items from cached repositories or queries USDA indexes to populate precise protein, fat, and carb calculations.
+- **PostgreSQL Database**: Stores user demographic states, food log relations, and caching tables.
+- **Supabase Storage**: Manages secure CDN hosting for food photographs.
+
+---
+
+## 🛠️ Local Development & Installation
+
+### Prerequisite Environment Variables
+Create a `.env` in the `backend/` directory:
+```env
+DATABASE_URL=postgresql+asyncpg://<user>:<password>@<host>/<db>
+SUPABASE_URL=your_supabase_project_url
+SUPABASE_KEY=your_supabase_anon_key
+GEMINI_API_KEY=your_gemini_api_key
+USDA_API_KEY=your_usda_data_api_key
+JWT_SECRET=your_jwt_signing_key
+```
+
+Configure `mobile/src/api/config.ts` base URLs:
+```typescript
+export const API_BASE_URL = __DEV__ 
+  ? "http://YOUR_LOCAL_IP:8000"
+  : "https://your-production-app.onrender.com";
+```
+
+### 1. Launching the Backend
+```bash
+cd backend
+python -m venv venv
+source venv/bin/activate  # On Windows: .\venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+```
+
+### 2. Launching the Mobile App
+Ensure you have the Expo Go app installed on your physical device:
+```bash
+cd mobile
+npm install
+npx expo start --tunnel
+```
+Scan the QR code printed in the terminal using your phone camera.
+
+---
+
+## 🧪 Production Verification
+
+### Type Safety Checks
+Verify that all mobile app files compile cleanly:
+```bash
+cd mobile
+npx tsc --noEmit
+```
+
+### Android APK Build
+Build a lightweight Android APK preview using EAS CLI:
+```bash
+cd mobile
+npm install -g eas-cli
+eas build --platform android --profile preview
+```
