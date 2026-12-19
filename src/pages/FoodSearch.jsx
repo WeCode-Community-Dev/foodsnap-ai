@@ -1,68 +1,51 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search, Loader, Info, Sparkles, TrendingUp } from 'lucide-react';
+import { postApi } from '../api.js';
 
 const FoodSearch = () => {
   const [searchParams] = useSearchParams();
   const [searchTerm, setSearchTerm] = useState('');
   const [quantity, setQuantity] = useState('');
   const [isSearching, setIsSearching] = useState(false);
-  const [searchResults, setSearchResults] = useState(null); // Removed <any>
+  const [searchResults, setSearchResults] = useState(null);
+  const [error, setError] = useState('');
+  const queryFromUrl = searchParams.get('q')?.trim();
 
-  // Get search query from URL parameters
-  useEffect(() => {
-    const queryFromUrl = searchParams.get('q');
-    if (queryFromUrl) {
-      setSearchTerm(queryFromUrl);
-      // Auto-trigger search if we have a query from URL
-      if (!quantity) {
-        setQuantity('1 serving'); // Default quantity
-      }
-      // Small delay to ensure state is set, then call handleSearch
-      setTimeout(() => {
-        handleSearch(queryFromUrl, '1 serving'); // Pass overrides directly
-      }, 100);
-    }
-  }, [searchParams, quantity]); // Added quantity to dependencies to ensure effect re-runs if quantity changes after initial load
-
-  // Removed type annotations for searchTermOverride and quantityOverride
-  const handleSearch = async (searchTermOverride, quantityOverride) => {
-    const termToSearch = searchTermOverride || searchTerm.trim();
-    const quantityToSearch = quantityOverride || quantity.trim();
-
-    if (!termToSearch) {
-      alert('Please enter a food item to search!');
-      return;
-    }
-    if (!quantityToSearch) {
-      alert('Please enter the quantity or serving size!');
+  const handleSearch = useCallback(async (term, serving, signal) => {
+    if (!term || !serving) {
+      setError('Enter a food name and serving size.');
       return;
     }
 
     setIsSearching(true);
     setSearchResults(null);
+    setError('');
 
-    // Simulate API call with realistic data
-    setTimeout(() => {
-      const mockResults = {
-        foodItem: termToSearch.charAt(0).toUpperCase() + termToSearch.slice(1),
-        quantity: quantityToSearch,
-        calories: Math.floor(Math.random() * 300 + 50),
-        protein: Math.floor(Math.random() * 20 + 5),
-        carbohydrates: Math.floor(Math.random() * 40 + 10),
-        fat: Math.floor(Math.random() * 15 + 2),
-        fiber: Math.floor(Math.random() * 8 + 1),
-        sugar: Math.floor(Math.random() * 15 + 2),
-        sodium: Math.floor(Math.random() * 500 + 100),
-        vitaminC: Math.floor(Math.random() * 50 + 5),
-        calcium: Math.floor(Math.random() * 200 + 20),
-        iron: Math.floor(Math.random() * 10 + 1)
-      };
+    try {
+      const result = await postApi('search-food', { searchTerm: term, quantity: serving }, signal);
+      if (!signal?.aborted) setSearchResults(result);
+    } catch (error) {
+      if (!signal?.aborted) setError(error.message);
+    } finally {
+      if (!signal?.aborted) setIsSearching(false);
+    }
+  }, []);
 
-      setSearchResults(mockResults);
+  useEffect(() => {
+    if (!queryFromUrl) {
       setIsSearching(false);
-    }, 2000);
-  };
+      return;
+    }
+    const controller = new AbortController();
+    setSearchTerm(queryFromUrl);
+    setQuantity('1 serving');
+    const timer = setTimeout(() => handleSearch(queryFromUrl, '1 serving', controller.signal), 0);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [handleSearch, queryFromUrl]);
 
   const popularFoods = [
     { name: 'Apple', emoji: '🍎', category: 'Fruits' },
@@ -88,24 +71,29 @@ const FoodSearch = () => {
             <Search className="h-12 w-12 text-white" />
           </div>
         </div>
-        <h1 className="text-5xl font-bold text-gray-900 mb-6">Food Nutrition Database</h1>
+        <h1 className="text-5xl font-bold text-gray-900 mb-6">Food Nutrition Search</h1>
         <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-          Search our comprehensive database of over 100,000 foods for detailed nutrition information
+          Enter a food and serving size for an AI estimate of its nutrition.
         </p>
       </div>
 
       {/* Enhanced Search Form */}
       <div className="bg-white rounded-3xl shadow-2xl p-10 mb-12 border border-gray-100">
-        <div className="space-y-8">
+        <form className="space-y-8" onSubmit={(event) => {
+          event.preventDefault();
+          if (!isSearching) handleSearch(searchTerm.trim(), quantity.trim());
+        }}>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div className="space-y-3">
-              <label className="block text-lg font-bold text-gray-700">
+              <label htmlFor="search-food" className="block text-lg font-bold text-gray-700">
                 What food are you looking for?
               </label>
               <div className="relative">
                 <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 h-6 w-6" />
                 <input
+                  id="search-food"
                   type="text"
+                  maxLength={120}
                   placeholder="e.g., Apple, Chicken Breast, Quinoa"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -115,11 +103,13 @@ const FoodSearch = () => {
             </div>
 
             <div className="space-y-3">
-              <label className="block text-lg font-bold text-gray-700">
+              <label htmlFor="search-quantity" className="block text-lg font-bold text-gray-700">
                 Quantity/Serving Size
               </label>
               <input
+                id="search-quantity"
                 type="text"
+                maxLength={80}
                 placeholder="e.g., 1 medium, 200g, 1 cup"
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
@@ -130,14 +120,14 @@ const FoodSearch = () => {
 
           <div className="text-center">
             <button
-              onClick={() => handleSearch()} // Call handleSearch without arguments for button click
+              type="submit"
               disabled={isSearching}
               className="group inline-flex items-center justify-center px-12 py-5 bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-bold rounded-2xl hover:from-blue-600 hover:to-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-xl hover:shadow-2xl transform hover:scale-105 text-lg"
             >
               {isSearching ? (
                 <>
                   <Loader className="mr-3 h-6 w-6 animate-spin" />
-                  Searching Database...
+                  Estimating Nutrition...
                 </>
               ) : (
                 <>
@@ -148,7 +138,8 @@ const FoodSearch = () => {
               )}
             </button>
           </div>
-        </div>
+          {error && <p role="alert" className="text-center text-red-700">{error}</p>}
+        </form>
 
         {/* Enhanced Popular Foods */}
         <div className="mt-12 pt-8 border-t border-gray-200">
@@ -186,8 +177,8 @@ const FoodSearch = () => {
               <Search className="h-8 w-8 text-blue-600" />
             </div>
             <div>
-              <h2 className="text-3xl font-bold text-gray-900">Nutrition Facts Found!</h2>
-              <p className="text-gray-600">Complete nutritional breakdown for your search</p>
+              <h2 className="text-3xl font-bold text-gray-900">Nutrition Estimates</h2>
+              <p className="text-gray-600">Estimated totals for the serving you entered.</p>
             </div>
           </div>
 
@@ -289,11 +280,8 @@ const FoodSearch = () => {
             <div className="flex items-start">
               <Info className="h-6 w-6 text-blue-600 mr-3 mt-1 flex-shrink-0" />
               <div>
-                <p className="font-semibold text-blue-800 mb-2">Demo Data Notice</p>
                 <p className="text-sm text-blue-700">
-                  This is simulated nutrition data for demonstration purposes.
-                  In a production environment, this would integrate with a comprehensive nutrition database API
-                  like USDA FoodData Central for accurate nutritional information.
+                  Nutrition values are AI estimates and vary with ingredients, preparation, and serving size.
                 </p>
               </div>
             </div>

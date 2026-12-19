@@ -1,4 +1,3 @@
-import React from 'react';
 import { Camera, Zap, Shield, Heart, Users, Award, Lightbulb, AlertTriangle } from 'lucide-react';
 
 const About = () => {
@@ -18,7 +17,7 @@ const About = () => {
     {
       icon: Shield,
       title: 'Privacy First',
-      description: 'Your photos and data are processed securely and are never stored or shared without your consent.',
+      description: 'FoodSnap sends submitted photos and meal queries to Google Gemini for analysis.',
       color: 'from-blue-500 to-indigo-600'
     },
     {

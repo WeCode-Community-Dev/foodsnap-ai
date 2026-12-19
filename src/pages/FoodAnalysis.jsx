@@ -1,5 +1,6 @@
-import React, { useState, useRef } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Camera, Upload, Loader, CheckCircle, AlertCircle, Zap, Target, Image as ImageIcon } from 'lucide-react';
+import { getImageError, IMAGE_ACCEPT, postApi } from '../api.js';
 
 const FoodAnalysis = () => {
   const [selectedFile, setSelectedFile] = useState(null);
@@ -8,76 +9,71 @@ const FoodAnalysis = () => {
   const [results, setResults] = useState(null);
   const [manualGrams, setManualGrams] = useState('');
   const [refinedResults, setRefinedResults] = useState(null);
+  const [error, setError] = useState('');
+  const [weightError, setWeightError] = useState('');
   const fileInputRef = useRef(null);
 
+  useEffect(() => {
+    if (!selectedFile) return;
+    const url = URL.createObjectURL(selectedFile);
+    setImagePreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [selectedFile]);
+
+  const selectImage = (file) => {
+    if (!file || isAnalyzing) return;
+    const message = getImageError(file);
+    setError(message);
+    setSelectedFile(message ? null : file);
+    setImagePreview('');
+    setResults(null);
+    setRefinedResults(null);
+    setManualGrams('');
+    setWeightError('');
+  };
+
   const handleImageSelect = (event) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      setSelectedFile(file);
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        setImagePreview(e.target?.result);
-      };
-      reader.readAsDataURL(file);
-      setResults(null);
-      setRefinedResults(null);
-      setManualGrams('');
-    }
+    selectImage(event.target.files?.[0]);
+    event.target.value = '';
   };
 
   const handleAnalyze = async () => {
-    if (!selectedFile) {
-      alert('Please select an image first!');
-      return;
-    }
-
+    if (!selectedFile || isAnalyzing) return;
     setIsAnalyzing(true);
+    setError('');
+    setResults(null);
+    setRefinedResults(null);
+    setWeightError('');
     const formData = new FormData();
     formData.append('image', selectedFile);
 
     try {
-      const BACKEND_BASE_URL = 'https://snapthefood.onrender.com';
-      const response = await fetch(`${BACKEND_BASE_URL}/analyze-food`, {
-      method: 'POST',
-      body: formData,
-      });
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(`HTTP error! Status: ${response.status}, Message: ${errorData.error}`);
-      }
-
-      const result = await response.json();
-      setResults(result);
+      setResults(await postApi('analyze-food', formData));
     } catch (error) {
-      alert(`Failed to analyze food. Error: ${error.message}. Check Node.js backend server and console for details.`);
+      setError(error.message);
     } finally {
       setIsAnalyzing(false);
     }
   };
 
   const handleRefineWithGrams = () => {
-    const userGrams = parseFloat(manualGrams);
-    if (isNaN(userGrams) || userGrams <= 0) {
-      alert('Please enter a valid positive number for grams.');
+    const userGrams = Number(manualGrams);
+    if (!Number.isFinite(userGrams) || userGrams <= 0) {
+      setWeightError('Enter a positive weight in grams.');
       return;
     }
 
-    if (!results) return;
-
-    const typicalServingSize = 100;
-    const ratio = userGrams / typicalServingSize;
-
-    const baseCalories = parseFloat(results.estimatedCalories.replace(/[^0-9.]/g, '')) || 0;
-    const baseProtein = parseFloat(results.protein.replace(/[^0-9.]/g, '')) || 0;
-    const baseCarbohydrates = parseFloat(results.carbohydrates.replace(/[^0-9.]/g, '')) || 0;
-    const baseFat = parseFloat(results.fat.replace(/[^0-9.]/g, '')) || 0;
+    if (!results?.servingGrams) return;
+    setWeightError('');
+    const ratio = userGrams / results.servingGrams;
 
     setRefinedResults({
       identifiedFood: results.identifiedFood,
-      estimatedCalories: `${(baseCalories * ratio).toFixed(1)} kcal`,
-      protein: `${(baseProtein * ratio).toFixed(1)}g`,
-      carbohydrates: `${(baseCarbohydrates * ratio).toFixed(1)}g`,
-      fat: `${(baseFat * ratio).toFixed(1)}g`
+      grams: userGrams,
+      estimatedCalories: `${(parseFloat(results.estimatedCalories) * ratio).toFixed(1)} kcal`,
+      protein: `${(parseFloat(results.protein) * ratio).toFixed(1)}g`,
+      carbohydrates: `${(parseFloat(results.carbohydrates) * ratio).toFixed(1)}g`,
+      fat: `${(parseFloat(results.fat) * ratio).toFixed(1)}g`
     });
   };
 
@@ -97,9 +93,12 @@ const FoodAnalysis = () => {
       </div>
 
       {/* Enhanced Upload Section */}
-      <div className="bg-white rounded-3xl shadow-2xl p-10 mb-12 border border-gray-100">
+      <div className="bg-white rounded-3xl shadow-2xl p-5 sm:p-10 mb-12 border border-gray-100">
         <div className="text-center">
-          <div className={`border-3 border-dashed rounded-2xl p-16 mb-8 transition-all duration-300 ${
+          <div onDragOver={(event) => event.preventDefault()} onDrop={(event) => {
+            event.preventDefault();
+            selectImage(event.dataTransfer.files[0]);
+          }} className={`border-2 border-dashed rounded-2xl p-6 sm:p-16 mb-8 transition-all duration-300 ${
             imagePreview
               ? 'border-emerald-300 bg-emerald-50'
               : 'border-gray-300 hover:border-emerald-400 hover:bg-emerald-50/50'
@@ -125,7 +124,7 @@ const FoodAnalysis = () => {
                 </div>
                 <div>
                   <p className="text-2xl font-semibold text-gray-700 mb-2">Drop your food image here</p>
-                  <p className="text-gray-500">or click to browse from your device</p>
+                  <p className="text-gray-500">or choose a photo from your device</p>
                 </div>
               </div>
             )}
@@ -134,6 +133,7 @@ const FoodAnalysis = () => {
           <div className="flex flex-col sm:flex-row gap-6 justify-center mb-8">
             <button
               onClick={() => fileInputRef.current?.click()}
+              disabled={isAnalyzing}
               className="group inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-emerald-500 to-green-600 text-white font-bold rounded-2xl hover:from-emerald-600 hover:to-green-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105"
             >
               <Upload className="mr-3 h-6 w-6 group-hover:animate-bounce" />
@@ -144,11 +144,12 @@ const FoodAnalysis = () => {
               onClick={() => {
                 const input = document.createElement('input');
                 input.type = 'file';
-                input.accept = 'image/*';
+                input.accept = IMAGE_ACCEPT;
                 input.capture = 'environment';
                 input.onchange = (e) => handleImageSelect(e);
                 input.click();
               }}
+              disabled={isAnalyzing}
               className="group inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-bold rounded-2xl hover:from-blue-600 hover:to-indigo-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105"
             >
               <Camera className="mr-3 h-6 w-6 group-hover:animate-pulse" />
@@ -159,7 +160,7 @@ const FoodAnalysis = () => {
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/*"
+            accept={IMAGE_ACCEPT}
             onChange={handleImageSelect}
             className="hidden"
           />
@@ -183,6 +184,7 @@ const FoodAnalysis = () => {
               )}
             </button>
           )}
+          {error && <p role="alert" className="mt-4 text-red-700">{error}</p>}
         </div>
       </div>
 
@@ -195,7 +197,7 @@ const FoodAnalysis = () => {
             </div>
             <div>
               <h2 className="text-3xl font-bold text-gray-900">Analysis Complete!</h2>
-              <p className="text-gray-600">Here's what we found in your food</p>
+              <p className="text-gray-600">Nutrition estimates for the pictured {results.servingGrams ? `${results.servingGrams} g portion` : 'portion'}.</p>
             </div>
           </div>
 
@@ -235,18 +237,18 @@ const FoodAnalysis = () => {
           </div>
 
           {/* Enhanced Manual Grams Input */}
-          <div className="mt-12 p-8 bg-gradient-to-br from-indigo-50 to-purple-50 rounded-2xl border border-indigo-200">
+          {results.servingGrams > 0 && <div className="mt-12 p-8 bg-gradient-to-br from-indigo-50 to-purple-50 rounded-2xl border border-indigo-200">
             <div className="flex items-center mb-6">
               <Target className="h-8 w-8 text-indigo-600 mr-3" />
               <div>
-                <h3 className="text-2xl font-bold text-gray-900">Get Precise Results</h3>
-                <p className="text-gray-600">Know the exact weight? Enter it for ultra-accurate calculations</p>
+                <h3 className="text-2xl font-bold text-gray-900">Adjust Portion Weight</h3>
               </div>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-4">
               <input
                 type="number"
+                aria-label="Portion weight in grams"
                 placeholder="Enter weight in grams (e.g., 250)"
                 value={manualGrams}
                 onChange={(e) => setManualGrams(e.target.value)}
@@ -256,10 +258,11 @@ const FoodAnalysis = () => {
                 onClick={handleRefineWithGrams}
                 className="px-8 py-4 bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-bold rounded-xl hover:from-indigo-600 hover:to-purple-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105"
               >
-                Calculate Precisely
+                Recalculate Estimates
               </button>
             </div>
-          </div>
+            {weightError && <p role="alert" className="mt-4 text-red-700">{weightError}</p>}
+          </div>}
         </div>
       )}
 
@@ -271,8 +274,8 @@ const FoodAnalysis = () => {
               <Target className="h-8 w-8 text-purple-600" />
             </div>
             <div>
-              <h2 className="text-3xl font-bold text-gray-900">Precision Results</h2>
-              <p className="text-gray-600">Calculated for {manualGrams}g of {refinedResults.identifiedFood}</p>
+              <h2 className="text-3xl font-bold text-gray-900">Adjusted Estimates</h2>
+              <p className="text-gray-600">Calculated for {refinedResults.grams} g of {refinedResults.identifiedFood}</p>
             </div>
           </div>
 
@@ -284,7 +287,7 @@ const FoodAnalysis = () => {
               </div>
 
               <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-6 border border-green-200">
-                <label className="text-sm font-bold text-green-700 uppercase tracking-wide">Precise Calories</label>
+                <label className="text-sm font-bold text-green-700 uppercase tracking-wide">Estimated Calories</label>
                 <p className="text-3xl font-bold text-green-700 mt-2">{refinedResults.estimatedCalories}</p>
               </div>
             </div>
@@ -315,10 +318,8 @@ const FoodAnalysis = () => {
             <div className="flex items-start">
               <AlertCircle className="h-6 w-6 text-yellow-600 mr-3 mt-1 flex-shrink-0" />
               <div>
-                <p className="font-semibold text-yellow-800 mb-1">Precision Enhancement Applied</p>
                 <p className="text-sm text-yellow-700">
-                  Results refined based on your provided weight ({manualGrams}g).
-                  Our AI initial estimate was calibrated for a standard serving size.
+                  These values are scaled from the AI estimate for the pictured portion.
                 </p>
               </div>
             </div>

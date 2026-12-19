@@ -1,5 +1,4 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Link, Routes, Route } from 'react-router-dom';
 
 import Home from './pages/Home.jsx';
 import Header from './components/Header.jsx';
@@ -25,6 +24,12 @@ function App() {
           <Route path="/diet-plan" element={<DietPlan />} />
           <Route path="/health-check" element={<HealthCheck />}/>
           <Route path="/about" element={<About />} />
+          <Route path="*" element={
+            <div className="mx-auto max-w-2xl px-4 py-20 text-center">
+              <h1 className="text-4xl font-bold text-gray-900 mb-5">Page not found</h1>
+              <Link to="/" className="font-semibold text-emerald-700 underline">Go to the home page</Link>
+            </div>
+          } />
         </Routes>
       </main>
       <Footer />

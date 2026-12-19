@@ -1,5 +1,27 @@
 # FoodSnap AI - Hackathon Project
 
+## Run FoodSnap AI locally
+
+Use Node.js 22.12 or later. Copy `backend/.env.example` to `backend/.env` if you do not already have the file, then set `GOOGLE_GEMINI_API_KEY` to an active Google AI Studio key.
+
+In one terminal, install the dependencies and start the API from the repository root.
+
+```sh
+npm ci
+npm --prefix backend ci
+npm --prefix backend start
+```
+
+In another terminal, run `npm run dev` and open the URL Vite prints. The frontend forwards `/api` requests to the local server on port 3000. Use `npm run lint` and `npm run build` to check the project.
+
+## Deploy FoodSnap AI on Netlify
+
+1. In the existing Netlify project, open **Project configuration → Environment variables**. Add `GOOGLE_GEMINI_API_KEY` using the value from `backend/.env`. Mark it as secret and include the **Functions** scope and the production deploy context. [Netlify function environment variables](https://docs.netlify.com/build/functions/environment-variables/)
+2. Deploy the updated Git branch from the repository root. `netlify.toml` sets Node.js 22, builds `dist`, deploys the API as a Netlify Function, and routes direct page visits to React. The frontend uses the same Netlify domain for API requests.
+3. After the deploy succeeds, open `/api/status` on the site to check the function routing. It should return `{"status":"ok"}`. Then search for a food with a serving size to check that Gemini accepts the key and model.
+
+The default model is `gemini-3.5-flash-lite`. Set the server-side `GEMINI_MODEL` variable if you need another Gemini model that supports images and structured output. For a separate Express deployment, set the service root to `backend`, run `npm ci` and `npm start`, configure `FRONTEND_URL` with the frontend origin, and set `VITE_API_BASE_URL` to the backend URL in the frontend build.
+
 🎉 **Welcome to the FoodSnap AI Hackathon!** 🎉
 
 Get ready to combine your coding skills with the fascinating world of artificial intelligence and nutrition! We're excited to see what innovative solutions you come up with.

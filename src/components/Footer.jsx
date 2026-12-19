@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { Camera, Heart, Shield, Zap } from 'lucide-react';
 
@@ -76,12 +75,6 @@ const Footer = () => {
             © 2025 FoodSnap AI. All rights reserved.
           </p>
           <div className="flex space-x-6 mt-4 md:mt-0">
-            <a href="#" className="text-gray-400 hover:text-emerald-400 text-sm transition-colors">
-              Privacy Policy
-            </a>
-            <a href="#" className="text-gray-400 hover:text-emerald-400 text-sm transition-colors">
-              Terms of Service
-            </a>
             <Link to="/about" className="text-gray-400 hover:text-emerald-400 text-sm transition-colors">
               About
             </Link>

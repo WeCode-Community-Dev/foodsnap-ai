@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { User, Calendar, Target, Loader, CheckCircle, Utensils, Sparkles, TrendingUp } from 'lucide-react';
+import { postApi } from '../api.js';
 
 const DietPlan = () => {
   const [formData, setFormData] = useState({
@@ -10,6 +11,8 @@ const DietPlan = () => {
   });
   const [isGenerating, setIsGenerating] = useState(false);
   const [dietPlan, setDietPlan] = useState('');
+  const [submittedValues, setSubmittedValues] = useState(null);
+  const [error, setError] = useState('');
 
   const goals = [
     { value: 'increase weight', label: 'Gain Weight', icon: '📈', color: 'from-green-500 to-emerald-600', description: 'Build healthy mass' },
@@ -26,56 +29,42 @@ const DietPlan = () => {
     });
   };
 
-  const handleGeneratePlan = async () => {
+  const handleGeneratePlan = async (event) => {
+    event.preventDefault();
+    if (isGenerating) return;
     if (!formData.age || !formData.goal) {
-      alert('Please fill in your age and select a goal.');
+      setError('Enter your age and select a goal.');
       return;
     }
 
-    const age = parseInt(formData.age);
-    if (isNaN(age) || age < 1 || age > 120) {
-      alert('Please enter a valid age between 1 and 120.');
+    const age = Number(formData.age);
+    if (!Number.isInteger(age) || age < 1 || age > 120) {
+      setError('Enter a whole-number age from 1 to 120.');
       return;
     }
 
     setIsGenerating(true);
     setDietPlan('');
+    setError('');
 
     const requestBody = {
-      userName: formData.name,
       userAge: age,
       dietGoal: formData.goal,
       dailyProteinNeeded: formData.protein
     };
 
     try {
-      const BACKEND_BASE_URL = 'https://snapthefood.onrender.com';
-      const response = await fetch(`${BACKEND_BASE_URL}/get-diet-plan`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(requestBody)
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(`HTTP error! Status: ${response.status}, Message: ${errorData.error}`);
-      }
-
-      const result = await response.json();
-      if (result.dietPlan) {
-        setDietPlan(result.dietPlan);
-      } else {
-        setDietPlan('Sorry, could not generate a diet plan at this time. Please try again.');
-      }
+      const result = await postApi('get-diet-plan', requestBody);
+      setSubmittedValues({ ...formData, age });
+      setDietPlan(result.dietPlan);
     } catch (error) {
-      alert(`Error generating diet plan. Error: ${error.message}. Check Node.js backend server console for details.`);
-      setDietPlan('Error generating diet plan. Please check your connection or try again.');
+      setError(error.message);
     } finally {
       setIsGenerating(false);
     }
   };
 
-  const selectedGoal = goals.find(g => g.value === formData.goal);
+  const selectedGoal = goals.find(g => g.value === submittedValues?.goal);
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 fade-in-section">
@@ -94,14 +83,15 @@ const DietPlan = () => {
 
       {/* Enhanced Form */}
       <div className="bg-white rounded-3xl shadow-2xl p-10 mb-12 border border-gray-100">
-        <div className="space-y-8">
+        <form className="space-y-8" onSubmit={handleGeneratePlan}>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div className="space-y-3">
-              <label className="flex items-center text-lg font-bold text-gray-700">
+              <label htmlFor="diet-name" className="flex items-center text-lg font-bold text-gray-700">
                 <User className="h-5 w-5 mr-2 text-emerald-500" />
                 Your Name (Optional)
               </label>
               <input
+                id="diet-name"
                 type="text"
                 name="name"
                 placeholder="e.g., Alex Johnson"
@@ -112,11 +102,12 @@ const DietPlan = () => {
             </div>
             
             <div className="space-y-3">
-              <label className="flex items-center text-lg font-bold text-gray-700">
+              <label htmlFor="diet-age" className="flex items-center text-lg font-bold text-gray-700">
                 <Calendar className="h-5 w-5 mr-2 text-blue-500" />
                 Your Age *
               </label>
               <input
+                id="diet-age"
                 type="number"
                 name="age"
                 placeholder="e.g., 28"
@@ -160,26 +151,28 @@ const DietPlan = () => {
           </div>
 
           <div className="space-y-3">
-            <label className="block text-lg font-bold text-gray-700">
+            <label htmlFor="diet-protein" className="block text-lg font-bold text-gray-700">
               Daily Protein Goal (Optional)
             </label>
             <input
+              id="diet-protein"
               type="number"
               name="protein"
               placeholder="e.g., 120g"
               min="0"
+              step="any"
               value={formData.protein}
               onChange={handleInputChange}
               className="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-purple-500/20 focus:border-purple-500 transition-all duration-300 text-lg"
             />
             <p className="text-gray-500 text-sm">
-              Leave blank if you're not sure - we'll suggest an appropriate amount based on your goal
+              Leave blank to generate meal ideas without a protein target.
             </p>
           </div>
 
           <div className="text-center pt-6">
             <button
-              onClick={handleGeneratePlan}
+              type="submit"
               disabled={isGenerating}
               className="group inline-flex items-center justify-center px-12 py-5 bg-gradient-to-r from-purple-500 to-pink-600 text-white font-bold rounded-2xl hover:from-purple-600 hover:to-pink-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-xl hover:shadow-2xl transform hover:scale-105 text-lg"
             >
@@ -197,7 +190,8 @@ const DietPlan = () => {
               )}
             </button>
           </div>
-        </div>
+          {error && <p role="alert" className="text-center text-red-700">{error}</p>}
+        </form>
       </div>
 
       {/* Enhanced Results */}
@@ -210,7 +204,7 @@ const DietPlan = () => {
             <div>
               <h2 className="text-3xl font-bold text-gray-900">
                 Your Personalized Diet Plan
-                {formData.name && `, ${formData.name}`}!
+                {submittedValues.name && `, ${submittedValues.name}`}!
               </h2>
               <p className="text-gray-600">Tailored specifically for your goals and lifestyle</p>
             </div>
@@ -221,7 +215,7 @@ const DietPlan = () => {
               <div className="grid grid-cols-1 md:grid-cols-4 gap-6 text-center">
                 <div className="space-y-2">
                   <div className="text-3xl font-bold text-purple-600">
-                    {formData.age || '--'} years
+                    {submittedValues.age} years
                   </div>
                   <div className="text-sm text-gray-600 font-medium">Your Age</div>
                 </div>
@@ -237,7 +231,7 @@ const DietPlan = () => {
                 
                 <div className="space-y-2">
                   <div className="text-3xl font-bold text-blue-600">
-                    {formData.protein ? `${formData.protein}g` : 'Custom'}
+                    {submittedValues.age >= 18 && submittedValues.protein ? `${submittedValues.protein}g` : 'Optional'}
                   </div>
                   <div className="text-sm text-gray-600 font-medium">Daily Protein</div>
                 </div>

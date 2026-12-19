@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Camera, Search, Utensils, Info, Smile, Menu, X } from 'lucide-react';
 
@@ -47,7 +47,7 @@ const Header = () => {
           </li>
           <li>
             <Link to="/health-check" className="text-gray-600 hover:text-emerald-600 transition-colors duration-200 font-medium flex items-center whitespace-nowrap">
-              <Smile className="h-4 w-4 mr-1" /> Health Check
+              <Smile className="h-4 w-4 mr-1" /> Selfie Check
             </Link>
           </li>
           <li>
@@ -84,7 +84,7 @@ const Header = () => {
             </li>
             <li>
               <Link to="/health-check" className="text-gray-700 hover:text-emerald-600 transition-colors duration-200 font-medium flex items-center" onClick={() => setIsMobileMenuOpen(false)}>
-                <Smile className="h-4 w-4 mr-1" /> Health Check
+                <Smile className="h-4 w-4 mr-1" /> Selfie Check
               </Link>
             </li>
             <li>

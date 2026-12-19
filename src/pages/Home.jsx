@@ -1,6 +1,5 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
-import { Camera, Search, Utensils, Zap, Shield, Heart, ArrowRight, Star, Users, TrendingUp, Play, CheckCircle, Sparkles } from 'lucide-react';
+import { Camera, Search, Utensils, ArrowRight, Star, Users, TrendingUp, CheckCircle, Sparkles } from 'lucide-react';
 
 const Home = () => {
   const features = [
@@ -13,8 +12,8 @@ const Home = () => {
     },
     {
       icon: Search,
-      title: 'Smart Food Database',
-      description: 'Search our comprehensive database for detailed nutrition information on thousands of foods worldwide.',
+      title: 'Food Nutrition Search',
+      description: 'Enter a food and serving size to estimate its calories, macronutrients, and vitamins.',
       color: 'from-blue-500 to-indigo-600',
       bgColor: 'from-blue-50 to-indigo-50'
     },
