@@ -7,22 +7,19 @@ import FoodAnalysis from './pages/FoodAnalysis.jsx';
 import DietPlan from './pages/DietPlan.jsx';
 import About from './pages/About.jsx';
 import FoodSearch from './pages/FoodSearch.jsx';
-import HealthCheck from './Healthcheck.jsx';
-
-import './App.css';
-import './index.css';
+import SelfieCheck from './pages/SelfieCheck.jsx';
 
 function App() {
   return (
     <Router>
       <Header />
-      <main> {/* Removed container mx-auto here */}
+      <main>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/analyze" element={<FoodAnalysis />} />
           <Route path="/search" element={<FoodSearch />} />
           <Route path="/diet-plan" element={<DietPlan />} />
-          <Route path="/health-check" element={<HealthCheck />}/>
+          <Route path="/health-check" element={<SelfieCheck />} />
           <Route path="/about" element={<About />} />
           <Route path="*" element={
             <div className="mx-auto max-w-2xl px-4 py-20 text-center">

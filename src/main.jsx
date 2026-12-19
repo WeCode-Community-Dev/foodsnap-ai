@@ -1,15 +1,14 @@
-import React from 'react';
-import { createRoot } from 'react-dom/client'; // Make sure this import is correct
-import App from './App.jsx'; // Ensure this path is correct
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import App from './App.jsx';
 import './index.css';
-import './App.css';
 
 const rootElement = document.getElementById('root');
-if (rootElement) { // Add a check to ensure rootElement is not null
+if (rootElement) {
   createRoot(rootElement).render(
-    <React.StrictMode>
+    <StrictMode>
       <App />
-    </React.StrictMode>
+    </StrictMode>
   );
 } else {
   console.error("Root element with ID 'root' not found in the document.");

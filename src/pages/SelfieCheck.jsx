@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Camera, Loader, Smile, Upload } from 'lucide-react';
-import { getImageError, IMAGE_ACCEPT, postApi } from './api.js';
+import { getImageError, IMAGE_ACCEPT, postApi } from '../api.js';
 
-export default function HealthCheck() {
+export default function SelfieCheck() {
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState('');
   const [isChecking, setIsChecking] = useState(false);
